@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organize Files - File Organizer</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- JSZip Library for client-side ZIP creation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+        /* 
+        File Organizer - Organize Page
+        Built with HTML, CSS & JavaScript
+        Project by: Shakti Vardhan Singh
+        */
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #ff7b00;
+            --secondary-color: #ff5500;
+            --background-color: #0a0a0a;
+            --surface-color: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --border-color: #333333;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+            --transition: all 0.3s ease;
+        }
+
+        [data-theme="light"] {
+            --primary-color: #ff7b00;
+            --secondary-color: #ff5500;
+            --background-color: #ffffff;
+            --surface-color: #f5f5f5;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border-color: #dddddd;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: var(--transition);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ----------- Navigation ----------- */
+        .navbar {
+            background: var(--surface-color);
+            box-shadow: var(--shadow);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            transition: var(--transition);
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .nav-logo i {
+            font-size: 1.8rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--primary-color);
+            color: #000000;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theme-toggle {
+            background: var(--surface-color);
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1.2rem;
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary-color);
+            color: #000000;
+            transform: rotate(30deg);
+        }
+
+        /* Hamburger menu for mobile */
+        .hamburger-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        /* ----------- Upload Section ----------- */
+        .organize-hero {
+            padding: 120px 0 80px;
+            background: linear-gradient(135deg, var(--surface-color), var(--background-color));
+            position: relative;
+            overflow: hidden;
+        }
+
+        .organize-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(255, 123, 0, 0.1), transparent);
+            z-index: -1;
+        }
+
+        .organize-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .organize-content h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .organize-content p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        /* Upload area styles */
+        .upload-area {
+            border: 3px dashed var(--border-color);
+            border-radius: 15px;
+            padding: 3rem 2rem;
+            text-align: center;
+            background: var(--surface-color);
+            transition: var(--transition);
+            margin-bottom: 2rem;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary-color);
+            background: rgba(255, 123, 0, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary-color);
+            background: rgba(255, 123, 0, 0.1);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .upload-text h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .upload-text p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .browse-btn {
+            background: var(--primary-color);
+            color: #000000;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 1rem;
+        }
+
+        .browse-btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* ----------- File List ----------- */
+        .file-list {
+            margin-top: 2rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--surface-color);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .file-icon {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .file-info {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .file-size {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .remove-file {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .remove-file:hover {
+            color: #ff4444;
+            background: rgba(255, 68, 68, 0.1);
+        }
+
+        /* ----------- Action Buttons ----------- */
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .organize-btn {
+            background: var(--primary-color);
+            color: #000000;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .organize-btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 123, 0, 0.3);
+        }
+
+        .organize-btn:disabled {
+            background: var(--border-color);
+            color: var(--text-secondary);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .download-btn {
+            background: #00c851;
+            color: #ffffff;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+            flex: 1;
+            justify-content: center;
+            display: none;
+        }
+
+        .download-btn:hover {
+            background: #00a843;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 200, 81, 0.3);
+        }
+
+        /* ----------- Progress Bar ----------- */
+        .progress-section {
+            margin-top: 2rem;
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* ----------- Preview Section ----------- */
+        .preview-section {
+            background: var(--surface-color);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .preview-section h3 {
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .folder-structure {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .folder {
+            background: var(--background-color);
+            border-radius: 8px;
+            padding: 1rem;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .folder-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 0.5rem;
+        }
+
+        .folder-icon {
+            color: var(--primary-color);
+        }
+
+        .folder-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .folder-files {
+            padding-left: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .file-preview {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0.3rem 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .file-preview i {
+            font-size: 0.8rem;
+        }
+
+        /* ----------- Download Options ----------- */
+        .download-options {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: var(--surface-color);
+            border-radius: 12px;
+            border: 2px solid var(--primary-color);
+            display: none;
+        }
+
+        .download-options h4 {
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .format-options {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .format-btn {
+            background: var(--background-color);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .format-btn:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .format-btn.active {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+            color: #000000;
+        }
+
+        /* ----------- On-screen Messages ----------- */
+        .on-screen-message {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: var(--primary-color);
+            color: #000000;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            z-index: 1001;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            font-weight: 600;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .on-screen-message.show {
+            transform: translateX(0);
+        }
+
+        .on-screen-message.success {
+            background: #00c851;
+            color: white;
+        }
+
+        .on-screen-message.error {
+            background: #ff4444;
+            color: white;
+        }
+
+        /* ----------- About Section ----------- */
+        .about {
+            padding: 80px 0;
+            background: var(--surface-color);
+            position: relative;
+        }
+
+        .about::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+        }
+
+        .about h2 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            color: var(--text-primary);
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .feature {
+            text-align: center;
+            padding: 2rem;
+            background: var(--background-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid var(--border-color);
+        }
+
+        .feature:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-color);
+        }
+
+        .feature i {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .feature h3 {
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .feature p {
+            color: var(--text-secondary);
+        }
+
+        /* ----------- Footer ----------- */
+        .footer {
+            background: var(--surface-color);
+            padding: 2rem 0;
+            text-align: center;
+            color: var(--text-secondary);
+            border-top: 2px solid var(--primary-color);
+        }
+
+        /* ============ RESPONSIVE DESIGN ============ */
+
+        /* Tablet View (768px - 1024px) */
+        @media (max-width: 1024px) {
+            .organize-container {
+                gap: 3rem;
+            }
+            
+            .organize-content h1 {
+                font-size: 3rem;
+            }
+            
+            .features {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Mobile View (425px - 768px) */
+        @media (max-width: 768px) {
+            /* Navigation */
+            .nav-container {
+                padding: 0 15px;
+            }
+            
+            .hamburger-btn {
+                display: block;
+            }
+            
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 70px;
+                left: 0;
+                right: 0;
+                background: var(--surface-color);
+                flex-direction: column;
+                padding: 1rem;
+                border-top: 2px solid var(--primary-color);
+                z-index: 1001;
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            }
+            
+            .nav-menu.active {
+                display: flex;
+            }
+            
+            .nav-link {
+                padding: 0.8rem;
+                text-align: center;
+                justify-content: center;
+            }
+            
+            /* Organize Section */
+            .organize-hero {
+                padding: 100px 0 60px;
+            }
+            
+            .organize-container {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 2rem;
+            }
+            
+            .organize-content h1 {
+                font-size: 2.5rem;
+            }
+            
+            .organize-content p {
+                font-size: 1.1rem;
+            }
+            
+            .upload-area {
+                padding: 2rem 1rem;
+                margin-bottom: 1.5rem;
+            }
+            
+            .upload-icon {
+                font-size: 3rem;
+            }
+            
+            .upload-text h3 {
+                font-size: 1.2rem;
+            }
+            
+            .browse-btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+            
+            /* File List */
+            .file-list {
+                max-height: 250px;
+            }
+            
+            .file-item {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.5rem;
+                padding: 0.8rem;
+            }
+            
+            /* Action Buttons */
+            .action-buttons {
+                flex-direction: column;
+                gap: 0.8rem;
+            }
+            
+            .organize-btn, .download-btn {
+                width: 100%;
+                padding: 14px;
+                font-size: 1rem;
+            }
+            
+            /* Preview Section */
+            .preview-section {
+                padding: 1.5rem;
+                margin-top: 1rem;
+            }
+            
+            .folder-files {
+                padding-left: 1rem;
+            }
+            
+            .folder-header {
+                flex-wrap: wrap;
+            }
+            
+            /* About Section */
+            .about h2 {
+                font-size: 2.2rem;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            .feature {
+                padding: 1.5rem;
+            }
+            
+            /* Messages */
+            .on-screen-message {
+                top: 80px;
+                right: 10px;
+                left: 10px;
+                text-align: center;
+                transform: translateY(-100px);
+            }
+            
+            .on-screen-message.show {
+                transform: translateY(0);
+            }
+        }
+
+        /* Small Mobile (below 425px) */
+        @media (max-width: 425px) {
+            .organize-content h1 {
+                font-size: 2rem;
+            }
+            
+            .organize-content p {
+                font-size: 1rem;
+            }
+            
+            .upload-icon {
+                font-size: 2.5rem;
+            }
+            
+            .upload-text h3 {
+                font-size: 1.1rem;
+            }
+            
+            .browse-btn {
+                padding: 10px 15px;
+                font-size: 0.85rem;
+            }
+            
+            .organize-btn, .download-btn {
+                padding: 12px;
+                font-size: 0.9rem;
+            }
+            
+            .folder-header {
+                flex-direction: column;
+                gap: 0.5rem;
+                text-align: center;
+            }
+            
+            .folder-files {
+                padding-left: 0.5rem;
+            }
+            
+            .file-preview {
+                font-size: 0.8rem;
+            }
+            
+            .about h2 {
+                font-size: 1.8rem;
+            }
+            
+            .feature {
+                padding: 1rem;
+            }
+            
+            .feature i {
+                font-size: 2rem;
+            }
+            
+            .nav-logo span {
+                font-size: 1.3rem;
+            }
+            
+            .format-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* Very Small Mobile (below 320px) */
+        @media (max-width: 320px) {
+            .organize-content h1 {
+                font-size: 1.7rem;
+            }
+            
+            .upload-text h3 {
+                font-size: 1rem;
+            }
+            
+            .browse-btn {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+            
+            .organize-btn, .download-btn {
+                padding: 10px;
+                font-size: 0.85rem;
+            }
+            
+            .feature {
+                padding: 0.8rem;
+            }
+            
+            .feature h3 {
+                font-size: 1.1rem;
+            }
+            
+            .feature p {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-folder"></i>
+                <span>File Organizer</span>
+            </div>
+            
+            <button class="hamburger-btn" id="hamburgerBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="nav-menu" id="navMenu">
+                <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+                <a href="#about" class="nav-link">How It Works</a>
+                <a href="https://github.com/shaktipy" target="_blank" class="nav-link">GitHub</a>
+            </div>
+            
+            <div class="nav-actions">
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-sun"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- On-screen Message -->
+    <div class="on-screen-message" id="screenMessage"></div>
+
+    <!-- Organize Hero Section -->
+    <section class="organize-hero">
+        <div class="organize-container">
+            <div class="organize-content">
+                <h1>Organize Your Files</h1>
+                <p>Upload your files and they'll be automatically sorted into folders by type.</p>
+                
+                <!-- Upload Area -->
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                    <div class="upload-text">
+                        <h3>Drop Files Here</h3>
+                        <p>Drag & drop or click browse to select files</p>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem; color: var(--text-secondary);">
+                            Supports most common file types
+                        </p>
+                    </div>
+                    <button class="browse-btn" id="browseBtn">
+                        <i class="fas fa-folder-open"></i>
+                        Choose Files
+                    </button>
+                    <input type="file" id="fileInput" multiple>
+                </div>
+
+                <!-- File List -->
+                <div class="file-list" id="fileList"></div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="organize-btn" id="organizeBtn" disabled>
+                        <i class="fas fa-sort"></i>
+                        Organize Files
+                    </button>
+                    <button class="download-btn" id="downloadBtn">
+                        <i class="fas fa-download"></i>
+                        Download ZIP
+                    </button>
+                </div>
+
+                <!-- Progress Section -->
+                <div class="progress-section" id="progressSection">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span>Organizing files...</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                </div>
+
+                <!-- Download Options -->
+                <div class="download-options" id="downloadOptions">
+                    <h4>Ready to Download!</h4>
+                    <div class="format-options">
+                        <button class="format-btn active" data-format="zip">
+                            <i class="fas fa-file-archive"></i>
+                            Download ZIP File
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview Section -->
+            <div class="preview-section">
+                <h3>How Files Will Be Organized</h3>
+                <div class="folder-structure" id="folderStructure">
+                    <!-- Default preview (when no files selected) -->
+                    <div class="folder">
+                        <div class="folder-header">
+                            <i class="fas fa-folder folder-icon"></i>
+                            <span class="folder-name">Documents</span>
+                        </div>
+                        <div class="folder-files">
+                            <div class="file-preview">
+                                <i class="fas fa-file-pdf"></i>
+                                <span>report.pdf</span>
+                            </div>
+                            <div class="file-preview">
+                                <i class="fas fa-file-word"></i>
+                                <span>project.docx</span>
+                            </div>
+                            <div class="file-preview">
+                                <i class="fas fa-file-excel"></i>
+                                <span>data.xlsx</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="folder">
+                        <div class="folder-header">
+                            <i class="fas fa-folder folder-icon"></i>
+                            <span class="folder-name">Images</span>
+                        </div>
+                        <div class="folder-files">
+                            <div class="file-preview">
+                                <i class="fas fa-file-image"></i>
+                                <span>photo.jpg</span>
+                            </div>
+                            <div class="file-preview">
+                                <i class="fas fa-file-image"></i>
+                                <span>screenshot.png</span>
+                            </div>
+                            <div class="file-preview">
+                                <i class="fas fa-file-image"></i>
+                                <span>design.gif</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="folder">
+                        <div class="folder-header">
+                            <i class="fas fa-folder folder-icon"></i>
+                            <span class="folder-name">Media</span>
+                        </div>
+                        <div class="folder-files">
+                            <div class="file-preview">
+                                <i class="fas fa-file-video"></i>
+                                <span>video.mp4</span>
+                            </div>
+                            <div class="file-preview">
+                                <i class="fas fa-file-audio"></i>
+                                <span>audio.mp3</span>
+                            </div>
+                            <div class="file-preview">
+                                <i class="fas fa-file-video"></i>
+                                <span>clip.mov</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="folder">
+                        <div class="folder-header">
+                            <i class="fas fa-folder folder-icon"></i>
+                            <span class="folder-name">Archives</span>
+                        </div>
+                        <div class="folder-files">
+                            <div class="file-preview">
+                                <i class="fas fa-file-archive"></i>
+                                <span>backup.zip</span>
+                            </div>
+                            <div class="file-preview">
+                                <i class="fas fa-file-archive"></i>
+                                <span>project.rar</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="folder">
+                        <div class="folder-header">
+                            <i class="fas fa-folder folder-icon"></i>
+                            <span class="folder-name">Code</span>
+                        </div>
+                        <div class="folder-files">
+                            <div class="file-preview">
+                                <i class="fas fa-file-code"></i>
+                                <span>app.py</span>
+                            </div>
+                            <div class="file-preview">
+                                <i class="fas fa-file-code"></i>
+                                <span>index.html</span>
+                            </div>
+                            <div class="file-preview">
+                                <i class="fas fa-file-code"></i>
+                                <span>styles.css</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about">
+        <div class="container">
+            <h2>Simple Process</h2>
+            <div class="features">
+                <div class="feature">
+                    <i class="fas fa-upload"></i>
+                    <h3>Upload Files</h3>
+                    <p>Select multiple files or drag and drop them</p>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-sort"></i>
+                    <h3>Automatic Sorting</h3>
+                    <p>Files are sorted by type into different folders</p>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-download"></i>
+                    <h3>Download ZIP</h3>
+                    <p>Get organized files in a single ZIP file</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; File Organizer . Built with ❤️ and Flask</p>
+        </div>
+    </footer>
+
+    <script>
+        /*
+        File Organizer JavaScript
+        Handles file uploads and organization - NOW CLIENT-SIDE!
+        */
+        
+        console.log("File Organizer page loaded - Client-side processing");
+
+        // File categories for client-side sorting
+        const FILE_CATEGORIES = {
+            "Images": [".jpg", ".jpeg", ".png", ".gif", ".bmp", ".svg", ".webp"],
+            "Videos": [".mp4", ".mov", ".avi", ".mkv", ".wmv", ".flv"],
+            "Documents": [".pdf", ".doc", ".docx", ".txt", ".xlsx", ".pptx"],
+            "Music": [".mp3", ".wav", ".aac", ".flac", ".m4a"],
+            "Archives": [".zip", ".rar", ".7z", ".tar", ".gz"],
+            "Code": [".py", ".js", ".html", ".css", ".java", ".cpp", ".c"],
+            "Executables": [".exe", ".msi", ".dmg", ".pkg"],
+        };
+
+        // Hamburger Menu Toggle
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const navMenu = document.getElementById('navMenu');
+
+        hamburgerBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            navMenu.classList.toggle('active');
+        });
+
+        // Close menu when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!navMenu.contains(e.target) && !hamburgerBtn.contains(e.target)) {
+                navMenu.classList.remove('active');
+            }
+        });
+
+        // ----------- Theme Toggle -----------
+        const themeToggleBtn = document.getElementById('themeToggle');
+        const themeIcon = themeToggleBtn.querySelector('i');
+        
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        updateThemeButtonIcon(savedTheme);
+        
+        themeToggleBtn.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeButtonIcon(newTheme);
+            
+            console.log("Theme changed to:", newTheme);
+        });
+        
+        function updateThemeButtonIcon(theme) {
+            if (theme === 'dark') {
+                themeIcon.className = 'fas fa-sun';
+            } else {
+                themeIcon.className = 'fas fa-moon';
+            }
+        }
+
+        // ----------- File Upload Elements -----------
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const browseBtn = document.getElementById('browseBtn');
+        const fileListElement = document.getElementById('fileList');
+        const organizeBtn = document.getElementById('organizeBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const progressSection = document.getElementById('progressSection');
+        const progressFill = document.getElementById('progressFill');
+        const progressPercent = document.getElementById('progressPercent');
+        const downloadOptions = document.getElementById('downloadOptions');
+        const folderStructure = document.getElementById('folderStructure');
+        
+        let selectedFiles = [];
+
+        // ----------- Browse Button Click -----------
+        browseBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // ----------- File Input Change -----------
+        fileInput.addEventListener('change', (event) => {
+            handleSelectedFiles(event.target.files);
+        });
+
+        // ----------- Drag and Drop -----------
+        uploadArea.addEventListener('dragover', (event) => {
+            event.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (event) => {
+            event.preventDefault();
+            uploadArea.classList.remove('dragover');
+            handleSelectedFiles(event.dataTransfer.files);
+        });
+
+        // ----------- Handle Selected Files -----------
+        function handleSelectedFiles(files) {
+            console.log("Files selected:", files.length);
+            
+            // Check total size (max 500MB)
+            const MAX_TOTAL_SIZE = 500 * 1024 * 1024;
+            const MAX_FILE_SIZE = 100 * 1024 * 1024;
+            let totalSize = 0;
+            let sizeErrors = [];
+            
+            for (let file of files) {
+                // Check individual file size
+                if (file.size > MAX_FILE_SIZE) {
+                    sizeErrors.push(`${file.name} (${formatBytes(file.size)}) exceeds 100MB limit`);
+                    continue;
+                }
+                
+                // Check if file already exists in list
+                const isDuplicate = selectedFiles.some(
+                    existingFile => existingFile.name === file.name && existingFile.size === file.size
+                );
+                
+                if (!isDuplicate) {
+                    totalSize += file.size;
+                    if (totalSize <= MAX_TOTAL_SIZE) {
+                        selectedFiles.push(file);
+                    } else {
+                        sizeErrors.push(`Total size exceeds 500MB limit`);
+                        break;
+                    }
+                }
+            }
+            
+            if (sizeErrors.length > 0) {
+                showMessage(`Size issues: ${sizeErrors.join(', ')}`, 'error', 5000);
+            }
+            
+            updateFileListDisplay();
+            updateOrganizeButtonState();
+            resetDownloadSection();
+            generatePreviewStructure();
+        }
+
+        // ----------- Update File List Display -----------
+        function updateFileListDisplay() {
+            fileListElement.innerHTML = '';
+            
+            if (selectedFiles.length === 0) {
+                fileListElement.style.display = 'none';
+                return;
+            }
+            
+            fileListElement.style.display = 'block';
+            
+            selectedFiles.forEach((file, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                
+                // Get file extension for icon
+                const fileExtension = file.name.split('.').pop().toLowerCase();
+                const iconClass = getFileIconClass(fileExtension);
+                
+                fileItem.innerHTML = `
+                    <i class="fas ${iconClass} file-icon"></i>
+                    <div class="file-info">
+                        <div class="file-name">${file.name}</div>
+                        <div class="file-size">${formatBytes(file.size)}</div>
+                    </div>
+                    <button class="remove-file" onclick="removeFileAtIndex(${index})">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                
+                fileListElement.appendChild(fileItem);
+            });
+        }
+
+        // ----------- Remove File Function -----------
+        window.removeFileAtIndex = function(index) {
+            selectedFiles.splice(index, 1);
+            updateFileListDisplay();
+            updateOrganizeButtonState();
+            resetDownloadSection();
+            generatePreviewStructure();
+        };
+
+        // ----------- Update Organize Button -----------
+        function updateOrganizeButtonState() {
+            organizeBtn.disabled = selectedFiles.length === 0;
+        }
+
+        // ----------- Reset Download Section -----------
+        function resetDownloadSection() {
+            downloadBtn.style.display = 'none';
+            downloadOptions.style.display = 'none';
+            progressSection.style.display = 'none';
+        }
+
+        // ----------- Get File Category -----------
+        function getFileCategory(filename) {
+            const fileExt = filename.split('.').pop().toLowerCase();
+            const extWithDot = '.' + fileExt;
+            
+            for (const [category, extensions] of Object.entries(FILE_CATEGORIES)) {
+                if (extensions.includes(extWithDot)) {
+                    return category;
+                }
+            }
+            return "Others";
+        }
+
+        // ----------- Get File Icon -----------
+        function getFileIconClass(extension) {
+            const iconMap = {
+                'pdf': 'fa-file-pdf',
+                'doc': 'fa-file-word',
+                'docx': 'fa-file-word',
+                'txt': 'fa-file-alt',
+                'jpg': 'fa-file-image',
+                'jpeg': 'fa-file-image',
+                'png': 'fa-file-image',
+                'gif': 'fa-file-image',
+                'mp4': 'fa-file-video',
+                'avi': 'fa-file-video',
+                'mov': 'fa-file-video',
+                'mp3': 'fa-file-audio',
+                'wav': 'fa-file-audio',
+                'zip': 'fa-file-archive',
+                'rar': 'fa-file-archive',
+                'py': 'fa-file-code',
+                'js': 'fa-file-code',
+                'html': 'fa-file-code',
+                'css': 'fa-file-code',
+                'exe': 'fa-file-exe',
+                'msi': 'fa-windows'
+            };
+            
+            return iconMap[extension] || 'fa-file';
+        }
+
+        // ----------- Format File Size -----------
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // ----------- Show Message Function -----------
+        function showMessage(message, type = 'info', duration = 3000) {
+            const messageBox = document.getElementById('screenMessage');
+            messageBox.textContent = message;
+            
+            messageBox.className = 'on-screen-message';
+            
+            if (type === 'success') {
+                messageBox.classList.add('success');
+            } else if (type === 'error') {
+                messageBox.classList.add('error');
+            }
+            
+            messageBox.classList.add('show');
+            
+            console.log("Message shown:", message);
+            
+            setTimeout(() => {
+                messageBox.classList.remove('show');
+            }, duration);
+        }
+
+        // ----------- Generate Preview Structure -----------
+        function generatePreviewStructure() {
+            if (selectedFiles.length === 0) {
+                // Show default preview structure
+                folderStructure.innerHTML = `
+                    <div class="folder">
+                        <div class="folder-header">
+                            <i class="fas fa-folder folder-icon"></i>
+                            <span class="folder-name">Documents</span>
+                        </div>
+                        <div class="folder-files">
+                            <div class="file-preview">
+                                <i class="fas fa-file-pdf"></i>
+                                <span>report.pdf</span>
+                            </div>
+                            <div class="file-preview">
+                                <i class="fas fa-file-word"></i>
+                                <span>project.docx</span>
+                            </div>
+                            <div class="file-preview">
+                                <i class="fas fa-file-excel"></i>
+                                <span>data.xlsx</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="folder">
+                        <div class="folder-header">
+                            <i class="fas fa-folder folder-icon"></i>
+                            <span class="folder-name">Images</span>
+                        </div>
+                        <div class="folder-files">
+                            <div class="file-preview">
+                                <i class="fas fa-file-image"></i>
+                                <span>photo.jpg</span>
+                            </div>
+                            <div class="file-preview">
+                                <i class="fas fa-file-image"></i>
+                                <span>screenshot.png</span>
+                            </div>
+                            <div class="file-preview">
+                                <i class="fas fa-file-image"></i>
+                                <span>design.gif</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="folder">
+                        <div class="folder-header">
+                            <i class="fas fa-folder folder-icon"></i>
+                            <span class="folder-name">Media</span>
+                        </div>
+                        <div class="folder-files">
+                            <div class="file-preview">
+                                <i class="fas fa-file-video"></i>
+                                <span>video.mp4</span>
+                            </div>
+                            <div class="file-preview">
+                                <i class="fas fa-file-audio"></i>
+                                <span>audio.mp3</span>
+                            </div>
+                            <div class="file-preview">
+                                <i class="fas fa-file-video"></i>
+                                <span>clip.mov</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="folder">
+                        <div class="folder-header">
+                            <i class="fas fa-folder folder-icon"></i>
+                            <span class="folder-name">Archives</span>
+                        </div>
+                        <div class="folder-files">
+                            <div class="file-preview">
+                                <i class="fas fa-file-archive"></i>
+                                <span>backup.zip</span>
+                            </div>
+                            <div class="file-preview">
+                                <i class="fas fa-file-archive"></i>
+                                <span>project.rar</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="folder">
+                        <div class="folder-header">
+                            <i class="fas fa-folder folder-icon"></i>
+                            <span class="folder-name">Code</span>
+                        </div>
+                        <div class="folder-files">
+                            <div class="file-preview">
+                                <i class="fas fa-file-code"></i>
+                                <span>app.py</span>
+                            </div>
+                            <div class="file-preview">
+                                <i class="fas fa-file-code"></i>
+                                <span>index.html</span>
+                            </div>
+                            <div class="file-preview">
+                                <i class="fas fa-file-code"></i>
+                                <span>styles.css</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // Group files by category
+            const filesByCategory = {};
+            
+            selectedFiles.forEach(file => {
+                const category = getFileCategory(file.name);
+                if (!filesByCategory[category]) {
+                    filesByCategory[category] = [];
+                }
+                filesByCategory[category].push(file);
+            });
+
+            // Generate preview HTML
+            let previewHTML = '';
+            
+            for (const [category, files] of Object.entries(filesByCategory)) {
+                previewHTML += `
+                    <div class="folder">
+                        <div class="folder-header">
+                            <i class="fas fa-folder folder-icon"></i>
+                            <span class="folder-name">${category}</span>
+                            <span style="font-size: 0.8rem; color: var(--text-secondary); margin-left: auto;">
+                                ${files.length} file${files.length !== 1 ? 's' : ''}
+                            </span>
+                        </div>
+                        <div class="folder-files">
+                `;
+                
+                // Show first 5 files in preview
+                files.slice(0, 5).forEach(file => {
+                    const extension = file.name.split('.').pop().toLowerCase();
+                    const iconClass = getFileIconClass(extension);
+                    
+                    previewHTML += `
+                        <div class="file-preview">
+                            <i class="fas ${iconClass}"></i>
+                            <span>${file.name}</span>
+                        </div>
+                    `;
+                });
+                
+                if (files.length > 5) {
+                    previewHTML += `
+                        <div class="file-preview" style="color: var(--primary-color); font-style: italic;">
+                            <i class="fas fa-ellipsis-h"></i>
+                            <span>and ${files.length - 5} more...</span>
+                        </div>
+                    `;
+                }
+                
+                previewHTML += `
+                        </div>
+                    </div>
+                `;
+            }
+
+            folderStructure.innerHTML = previewHTML;
+        }
+
+        // ----------- Organize Button Click (CLIENT-SIDE) -----------
+        organizeBtn.addEventListener('click', async () => {
+            if (selectedFiles.length === 0) return;
+            
+            console.log("Starting CLIENT-SIDE file organization...");
+            
+            // Show progress section
+            progressSection.style.display = 'block';
+            organizeBtn.disabled = true;
+            organizeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            
+            try {
+                // Start progress animation
+                let progressValue = 0;
+                const progressInterval = setInterval(() => {
+                    progressValue += 5;
+                    if (progressValue >= 90) {
+                        clearInterval(progressInterval);
+                    }
+                    progressFill.style.width = progressValue + '%';
+                    progressPercent.textContent = progressValue + '%';
+                }, 100);
+
+                // Group files by category
+                const filesByCategory = {};
+                
+                selectedFiles.forEach(file => {
+                    const category = getFileCategory(file.name);
+                    if (!filesByCategory[category]) {
+                        filesByCategory[category] = [];
+                    }
+                    filesByCategory[category].push(file);
+                });
+
+                // Create ZIP using JSZip
+                const zip = new JSZip();
+                
+                // Add files to ZIP with folder structure
+                let processedFiles = 0;
+                const totalFiles = selectedFiles.length;
+                
+                for (const [category, files] of Object.entries(filesByCategory)) {
+                    const folder = zip.folder(category);
+                    
+                    for (const file of files) {
+                        // Read file as ArrayBuffer
+                        const arrayBuffer = await file.arrayBuffer();
+                        
+                        // Add to ZIP folder
+                        folder.file(file.name, arrayBuffer);
+                        
+                        // Update progress
+                        processedFiles++;
+                        const currentProgress = 90 + Math.floor((processedFiles / totalFiles) * 10);
+                        progressFill.style.width = currentProgress + '%';
+                        progressPercent.textContent = currentProgress + '%';
+                    }
+                }
+
+                clearInterval(progressInterval);
+                
+                // Generate ZIP file
+                progressFill.style.width = '100%';
+                progressPercent.textContent = '100%';
+                progressPercent.textContent = 'Creating ZIP...';
+                
+                const zipBlob = await zip.generateAsync({ 
+                    type: "blob",
+                    compression: "DEFLATE",
+                    compressionOptions: {
+                        level: 6
+                    }
+                });
+
+                // Create download URL
+                const downloadUrl = window.URL.createObjectURL(zipBlob);
+                
+                // Setup download button
+                downloadBtn.onclick = () => {
+                    const link = document.createElement('a');
+                    link.style.display = 'none';
+                    link.href = downloadUrl;
+                    link.download = `organized_files_${Date.now()}.zip`;
+                    document.body.appendChild(link);
+                    link.click();
+                    window.URL.revokeObjectURL(downloadUrl);
+                    
+                    showMessage('Download started! Files organized in browser.', 'success');
+                    
+                    // Track download completion
+                    setTimeout(() => {
+                        link.remove();
+                    }, 1000);
+                };
+
+                // Show success UI
+                downloadBtn.style.display = 'flex';
+                downloadOptions.style.display = 'block';
+                
+                showMessage(`Successfully organized ${selectedFiles.length} file(s) in browser!`, 'success', 5000);
+                
+                // Update progress text
+                progressPercent.textContent = 'Ready to download!';
+                
+                // Reset button after delay
+                setTimeout(() => {
+                    organizeBtn.disabled = false;
+                    organizeBtn.innerHTML = '<i class="fas fa-sort"></i> Organize Files';
+                }, 500);
+
+            } catch (error) {
+                console.error('Client-side processing error:', error);
+                
+                // Error handling
+                let errorMessage = 'Could not organize files. Please try again.';
+                
+                if (error.name === 'QuotaExceededError') {
+                    errorMessage = 'Not enough memory to process files. Please select fewer files.';
+                } else if (error.message.includes('size')) {
+                    errorMessage = 'File(s) too large for browser processing.';
+                }
+                
+                progressSection.style.display = 'none';
+                organizeBtn.disabled = false;
+                organizeBtn.innerHTML = '<i class="fas fa-sort"></i> Organize Files';
+                showMessage(`Error: ${errorMessage}`, 'error', 5000);
+            }
+        });
+
+        // ----------- Download Button -----------
+        downloadBtn.addEventListener('click', () => {
+            // Download triggered by onclick handler above
+        });
+
+        // ----------- Format Button Selection -----------
+        document.querySelectorAll('.format-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                // Remove active class from all buttons
+                document.querySelectorAll('.format-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                // Trigger download
+                downloadBtn.click();
+            });
+        });
+
+        // ----------- Smooth Scrolling -----------
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (event) => {
+                if (link.getAttribute('href').startsWith('#')) {
+                    event.preventDefault();
+                    const targetId = link.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    if (targetElement) {
+                        const navHeight = document.querySelector('.navbar').offsetHeight;
+                        const targetPosition = targetElement.offsetTop - navHeight;
+                        
+                        window.scrollTo({
+                            top: targetPosition,
+                            behavior: 'smooth'
+                        });
+                    }
+                }
+            });
+        });
+
+        // ----------- Page Load Animation -----------
+        document.addEventListener('DOMContentLoaded', () => {
+            // Fade in effect
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s ease';
+            
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+            
+            console.log("Organize page fully loaded with client-side processing");
+        });
+    </script>
+</body>
+</html>
