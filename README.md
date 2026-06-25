@@ -25,11 +25,11 @@ A simple, fast, web-based file organizer built with **Python & Flask**. Drop in 
 
 ---
 
-<img width="1868" height="900" alt="Screenshot 2026-01-06 161521" src="https://github.com/user-attachments/assets/26051acd-ee8a-48fa-8637-6e44eb889f2b" />
+<img width="1868" height="900" alt="Screenshot 2026-01-06 161521" src="https://github.com/user-attachments/assets/4cfd865e-1279-45b2-9645-9ec9e8175d20" />
 
 ---
 
-<img width="1902" height="908" alt="Screenshot 2026-01-06 200945" src="https://github.com/user-attachments/assets/c55a0d1a-6d14-4156-9c0d-dcbfcf2a1972" />
+<img width="1892" height="907" alt="Screenshot 2026-01-06 170105" src="https://github.com/user-attachments/assets/f1400a3e-90f3-4fe9-b6d4-f3bb5500013c" />
 
 ---
 
